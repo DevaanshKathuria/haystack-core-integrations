@@ -4,10 +4,29 @@
 
 from unittest.mock import patch
 
+import pytest
+
 from haystack_integrations.components.embedders.fastembed.embedding_backend.fastembed_backend import (
     _FastembedEmbeddingBackendFactory,
     _FastembedSparseEmbeddingBackendFactory,
 )
+
+
+@pytest.mark.parametrize(
+    ("factory", "model_class", "model_name"),
+    [
+        (_FastembedEmbeddingBackendFactory, "TextEmbedding", "BAAI/bge-small-en-v1.5"),
+        (_FastembedSparseEmbeddingBackendFactory, "SparseTextEmbedding", "Qdrant/bm25"),
+    ],
+)
+def test_factory_distinguishes_cache_dir_and_threads(factory, model_class, model_name, monkeypatch):
+    monkeypatch.setattr(factory, "_instances", {})
+    with patch(f"{factory.__module__}.{model_class}"):
+        first = factory.get_embedding_backend(model_name, cache_dir="/models1", threads=2)
+        second = factory.get_embedding_backend(model_name, cache_dir="/models", threads=12)
+
+        assert second is not first
+        assert factory.get_embedding_backend(model_name, cache_dir="/models", threads=12) is second
 
 
 @patch("haystack_integrations.components.embedders.fastembed.embedding_backend.fastembed_backend.TextEmbedding")

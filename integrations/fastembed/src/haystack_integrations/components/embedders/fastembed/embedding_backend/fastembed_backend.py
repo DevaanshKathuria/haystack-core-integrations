@@ -6,13 +6,15 @@ from tqdm import tqdm
 from fastembed import TextEmbedding
 from fastembed.sparse.sparse_text_embedding import SparseTextEmbedding
 
+_BackendKey = tuple[str, str | None, int | None, bool, str]
+
 
 class _FastembedEmbeddingBackendFactory:
     """
     Factory class to create instances of fastembed embedding backends.
     """
 
-    _instances: ClassVar[dict[str, "_FastembedEmbeddingBackend"]] = {}
+    _instances: ClassVar[dict[_BackendKey, "_FastembedEmbeddingBackend"]] = {}
 
     @staticmethod
     def get_embedding_backend(
@@ -22,7 +24,7 @@ class _FastembedEmbeddingBackendFactory:
         local_files_only: bool = False,
         model_kwargs: dict[str, Any] | None = None,
     ) -> "_FastembedEmbeddingBackend":
-        embedding_backend_id = f"{model_name}{cache_dir}{threads}{local_files_only}{model_kwargs}"
+        embedding_backend_id = (model_name, cache_dir, threads, local_files_only, repr(model_kwargs))
 
         if embedding_backend_id in _FastembedEmbeddingBackendFactory._instances:
             return _FastembedEmbeddingBackendFactory._instances[embedding_backend_id]
@@ -77,7 +79,7 @@ class _FastembedSparseEmbeddingBackendFactory:
     Factory class to create instances of fastembed sparse embedding backends.
     """
 
-    _instances: ClassVar[dict[str, "_FastembedSparseEmbeddingBackend"]] = {}
+    _instances: ClassVar[dict[_BackendKey, "_FastembedSparseEmbeddingBackend"]] = {}
 
     @staticmethod
     def get_embedding_backend(
@@ -87,7 +89,7 @@ class _FastembedSparseEmbeddingBackendFactory:
         local_files_only: bool = False,
         model_kwargs: dict[str, Any] | None = None,
     ) -> "_FastembedSparseEmbeddingBackend":
-        embedding_backend_id = f"{model_name}{cache_dir}{threads}{local_files_only}{model_kwargs}"
+        embedding_backend_id = (model_name, cache_dir, threads, local_files_only, repr(model_kwargs))
 
         if embedding_backend_id in _FastembedSparseEmbeddingBackendFactory._instances:
             return _FastembedSparseEmbeddingBackendFactory._instances[embedding_backend_id]
